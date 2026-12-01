@@ -134,6 +134,11 @@ class FormFields<T> extends StatefulWidget {
   /// Field label text
   final String? label;
 
+  /// Text shown inside the field while it is empty. When null, the hint is
+  /// "Enter <label>" for label positions drawn outside the field, and no hint
+  /// is shown for [LabelPosition.inBorder] or when there is no label.
+  final String? hintText;
+
   /// Label position relative to input
   final LabelPosition labelPosition;
 
@@ -258,6 +263,7 @@ class FormFields<T> extends StatefulWidget {
     super.key,
     required this.onChanged,
     this.label,
+    this.hintText,
     this.currentValue,
     // Validation
     this.validator,

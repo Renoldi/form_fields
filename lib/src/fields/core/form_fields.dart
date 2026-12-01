@@ -112,6 +112,12 @@ class _FormFieldsState<T> extends State<FormFields<T>> {
   void didUpdateWidget(covariant FormFields<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.focusNode != widget.focusNode) _listenToFocus();
+    // The label is copied into the controller once in initState. Keep it in
+    // step, so a label set or changed later also updates the hint and the
+    // inBorder label.
+    if (oldWidget.label != widget.label) {
+      model.label = widget.label ?? '';
+    }
 
     final valueChanged = oldWidget.currentValue != widget.currentValue;
     final formatChanged = oldWidget.customFormat != widget.customFormat;

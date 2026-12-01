@@ -13,7 +13,15 @@
       "Bash(echo \"original_format_exit=$?\")",
       "Bash(echo \"current_format_exit=$?\")",
       "Bash(git rev-list *)",
-      "Bash(timeout 600 flutter create --platforms macos --empty --org com.example.formfieldsexample .)"
+      "Bash(timeout 600 flutter create --platforms macos --empty --org com.example.formfieldsexample .)",
+      "Bash(timeout 580 /Users/it-07/flutter/bin/flutter test test/fields/form_fields_text_input_test.dart)",
+      "Bash(/Users/it-07/flutter/bin/flutter analyze *)",
+      "Bash(timeout 580 /Users/it-07/flutter/bin/flutter test)",
+      "Bash(awk '{print $2, substr\\($1,1,7\\)}')",
+      "Bash(sed 's#refs/heads/##')",
+      "Bash(git config *)",
+      "Bash(grep -E '\\\\.py$')",
+      "Bash(timeout 580 /Users/it-07/flutter/bin/flutter test test/fields/tmp_hint_visual_test.dart)"
     ],
     "additionalDirectories": [
       "/dev"

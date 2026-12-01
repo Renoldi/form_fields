@@ -12,6 +12,7 @@ All notable changes to the FormFields package will be documented in this file.
 - Professional UX: validation above countdown, always visible timer, InputDecoration for OTP boxes
 - MyImage widget: image picker/uploader dengan upload langsung, multi-image, scanner dokumen, dan callback perubahan gambar
 
+- `FormFields.hintText` (optional `String?`) sets the text shown in an empty field. When it is null the default hint is used: "Enter <label>" for label positions outside the field.
 - Upload resiliency: `DioUtil.uploadFile` adds short retry/backoff for transient DNS/connection errors and returns diagnostic responses on persistent failures.
 - `UploadService.uploadDirectPayload` returns a sanitized `DirectUploadPayload` when uploads are queued due to auth expiry (401) or network failures; new callback `onUploadQueued(DirectUploadPayload payload, bool authExpired)` notifies callers when a payload is queued (authExpired=true means 401).
 
@@ -31,6 +32,11 @@ All notable changes to the FormFields package will be documented in this file.
 
 ### Fixed
 
+- `FormFields` hint text:
+  - With `LabelPosition.inBorder` the hint no longer repeats the floating label ("Enter Nama *" was shown twice while the field was focused and empty).
+  - A field without a label no longer shows a bare "Enter " hint.
+  - A label set or changed after the first build now updates the hint and the inBorder label. Before, the label was copied only once, in `initState`.
+  - **Dampak untuk pemakai package:** no breaking change. Fields with a label outside the box keep the "Enter <label>" hint. Fields that set `inputDecoration.hintText` are not affected by the default.
 - `FormFields` text input no longer loses typed text:
   - Text typed within the debounce window is sent when the field loses focus, is submitted, or is removed. Before, the last text could be dropped, for example when the user saved right after typing.
   - When the parent hands back a value this field sent, the text the user has typed since is kept, including late echoes. Before, a trailing space, or keys typed while an echo was on its way, were erased.

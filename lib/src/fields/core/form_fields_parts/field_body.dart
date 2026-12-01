@@ -3,6 +3,22 @@ part of '../form_fields.dart';
 /// Builds the field content (decoration, input, and validation) for the
 /// current [FormFieldsController] value.
 extension _FormFieldsFieldBodyX<T> on _FormFieldsState<T> {
+  /// The text shown inside the field while it is empty.
+  ///
+  /// An explicit [FormFields.hintText] always wins. Otherwise the hint is
+  /// "Enter <label>" for positions where the label sits outside the field. It
+  /// is left out for [LabelPosition.inBorder], where the floating label already
+  /// carries the same prompt, and for a field without a label, where it would
+  /// be a bare "Enter ".
+  String? _effectiveHintText(BuildContext context, FormFieldsController vm) {
+    if (widget.hintText != null) return widget.hintText;
+    final label = vm.label.trim();
+    if (label.isEmpty || widget.labelPosition == LabelPosition.inBorder) {
+      return null;
+    }
+    return '${_getLocalizations(context).enterPrefix}${label.toTitleCases}';
+  }
+
   Widget _buildFieldBody(
     BuildContext ctx,
     FormFieldsController vm,
@@ -91,9 +107,10 @@ extension _FormFieldsFieldBodyX<T> on _FormFieldsState<T> {
                     ),
           prefix: widget.prefix,
           prefixIcon: phonePrefixIcon ?? widget.prefixIcon,
-          hintText:
-              '${_getLocalizations(context).enterPrefix}${vm.label.toTitleCases}',
-          labelText: widget.labelPosition == LabelPosition.inBorder
+          hintText: _effectiveHintText(context, vm),
+          labelText:
+              widget.labelPosition == LabelPosition.inBorder &&
+                  vm.label.trim().isNotEmpty
               ? '${_getLocalizations(context).enterPrefix}${vm.label.toTitleCases}${widget.isRequired ? ' *' : ''}'
               : null,
           focusedErrorBorder: _buildBorderFromType(
