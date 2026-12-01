@@ -275,4 +275,97 @@ void main() {
 
     expect(_controllerText(tester), 'xyz');
   });
+
+  group('hint text', () {
+    Future<void> pumpField(WidgetTester tester, FormFields<String> field) {
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: field),
+        ),
+      );
+    }
+
+    InputDecoration decorationOf(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField)).decoration!;
+
+    testWidgets('a field without a label shows no hint', (tester) async {
+      await pumpField(tester, FormFields<String>(onChanged: (_) {}));
+
+      final decoration = decorationOf(tester);
+      expect(decoration.hintText, isNull);
+      expect(decoration.labelText, isNull);
+    });
+
+    testWidgets('labelPosition.none shows "Enter <label>" as the hint', (
+      tester,
+    ) async {
+      await pumpField(
+        tester,
+        FormFields<String>(label: 'nama', onChanged: (_) {}),
+      );
+
+      expect(decorationOf(tester).hintText, 'Enter Nama');
+    });
+
+    testWidgets('labelPosition.top keeps the hint as a placeholder', (
+      tester,
+    ) async {
+      await pumpField(
+        tester,
+        FormFields<String>(
+          label: 'nama',
+          labelPosition: LabelPosition.top,
+          onChanged: (_) {},
+        ),
+      );
+
+      expect(decorationOf(tester).hintText, 'Enter Nama');
+    });
+
+    testWidgets(
+      'inBorder does not repeat the label as a hint once the label floats',
+      (tester) async {
+        await pumpField(
+          tester,
+          FormFields<String>(
+            label: 'nama',
+            isRequired: true,
+            labelPosition: LabelPosition.inBorder,
+            onChanged: (_) {},
+          ),
+        );
+
+        final decoration = decorationOf(tester);
+        expect(decoration.labelText, 'Enter Nama *');
+        expect(decoration.hintText, isNull);
+      },
+    );
+
+    testWidgets('the hint follows a label that is set after the first build', (
+      tester,
+    ) async {
+      await pumpField(tester, FormFields<String>(onChanged: (_) {}));
+      expect(decorationOf(tester).hintText, isNull);
+
+      await pumpField(
+        tester,
+        FormFields<String>(label: 'nama', onChanged: (_) {}),
+      );
+      expect(decorationOf(tester).hintText, 'Enter Nama');
+    });
+
+    testWidgets('an explicit hintText is shown as given', (tester) async {
+      await pumpField(
+        tester,
+        FormFields<String>(
+          label: 'nama',
+          labelPosition: LabelPosition.inBorder,
+          hintText: 'Contoh: Budi Santoso',
+          onChanged: (_) {},
+        ),
+      );
+
+      expect(decorationOf(tester).hintText, 'Contoh: Budi Santoso');
+    });
+  });
 }
