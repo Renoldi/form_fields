@@ -21,10 +21,24 @@
       "Bash(sed 's#refs/heads/##')",
       "Bash(git config *)",
       "Bash(grep -E '\\\\.py$')",
-      "Bash(timeout 580 /Users/it-07/flutter/bin/flutter test test/fields/tmp_hint_visual_test.dart)"
+      "Bash(timeout 580 /Users/it-07/flutter/bin/flutter test test/fields/tmp_hint_visual_test.dart)",
+      "Bash(awk '{print $6, $7, $5}')",
+      "Bash(timeout 90 python3 -I -)",
+      "Bash(git hash-object *)",
+      "Bash(git --no-pager diff -- .claude/settings.json)",
+      "Bash(gh auth *)",
+      "Bash(gh api *)",
+      "Bash(grep '\\\\.py$')",
+      "Bash(curl -s -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Renoldi/form_fields/events?per_page=100' -o /private/tmp/claude-501/s/869263729450/scratchpad/events.json)",
+      "Bash(python3 -I -)",
+      "Bash(awk '{print $1, $NF}')"
     ],
     "additionalDirectories": [
-      "/dev"
+      "/dev",
+      "/Users/it-07/Documents/taradita/satusehat_flutter",
+      "/Users/it-07/Documents/enerren/JotunTMS_DriverMobileApp",
+      "/Users/it-07/Documents/enerren/InovaTrack_DriverApp",
+      "/Users/it-07/Library/Application Support/Code/User"
     ]
   }
 }
