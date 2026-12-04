@@ -26,7 +26,9 @@
       "Bash(git hash-object *)",
       "Bash(git --no-pager diff -- .claude/settings.json)",
       "Bash(grep '\\\\.py$')",
-      "Bash(awk '{print $1, $NF}')"
+      "Bash(awk '{print $1, $NF}')",
+      "Bash(git grep *)",
+      "Bash(grep -E '\\\\.py$|\\\\.vscode|fonts')"
     ],
     "additionalDirectories": [
       "/dev",
