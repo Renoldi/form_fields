@@ -85,3 +85,6 @@ macos/Flutter/ephemeral/
 
 # Stray command output
 *.out
+
+# Claude Code local permission settings (kept on disk, not tracked)
+.claude/settings.json
