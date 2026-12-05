@@ -242,6 +242,8 @@ extension _FormFieldsDropdownContentX<T> on _FormFieldsDropdownState<T> {
 
         final dropdown = DropdownButtonFormField<T>(
           initialValue: state.value,
+          // Lebar isi mengikuti kolom. Tanpa ini, label terpanjang bisa melampaui layar kecil.
+          isExpanded: true,
           items: filteredItems
               .map(
                 (item) => DropdownMenuItem<T>(
