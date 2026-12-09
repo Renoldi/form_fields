@@ -56,6 +56,9 @@ extension _FormFieldsDropdownMultiFieldX<T>
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(
+                                        width: kFieldBorderWidth,
+                                      ),
                                     ),
                                   ),
                                   onChanged: (value) {
@@ -249,8 +252,8 @@ extension _FormFieldsDropdownMultiFieldX<T>
     );
 
     final theme = Theme.of(context);
-    final labelWidget = RichText(
-      text: TextSpan(
+    final labelWidget = Text.rich(
+      TextSpan(
         children: [
           TextSpan(
             text: widget.label.toTitleCases,

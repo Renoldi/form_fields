@@ -58,7 +58,7 @@ class FormFieldsCheckbox<T> extends StatefulWidget {
     this.horizontalSideBySide = false,
     this.textRightPadding = 0,
     this.itemBorderColor,
-    this.itemBorderWidth = 1.0,
+    this.itemBorderWidth = kFieldBorderWidth,
     this.itemBorderRadius = 8,
     this.itemLabelBuilder,
     this.itemBuilder,

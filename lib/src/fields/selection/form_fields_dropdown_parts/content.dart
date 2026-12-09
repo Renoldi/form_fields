@@ -45,6 +45,9 @@ extension _FormFieldsDropdownContentX<T> on _FormFieldsDropdownState<T> {
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  width: kFieldBorderWidth,
+                                ),
                               ),
                             ),
                             onChanged: (value) {
@@ -294,18 +297,6 @@ extension _FormFieldsDropdownContentX<T> on _FormFieldsDropdownState<T> {
     final focusColor = theme.colorScheme.primary;
     final errorColor = theme.colorScheme.error;
     final color = isError ? errorColor : (isFocused ? focusColor : normalColor);
-    const radius = 8.0;
-
-    switch (type) {
-      case BorderType.none:
-        return InputBorder.none;
-      case BorderType.underlineInputBorder:
-        return UnderlineInputBorder(borderSide: BorderSide(color: color));
-      case BorderType.outlineInputBorder:
-        return OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius),
-          borderSide: BorderSide(color: color, width: isFocused ? 1.8 : 1.5),
-        );
-    }
+    return buildFieldBorder(type, color: color, isFocused: isFocused);
   }
 }

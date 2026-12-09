@@ -48,8 +48,8 @@ class FormFieldLabel extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: kFormFieldLabelVerticalGap),
-      child: RichText(
-        text: TextSpan(
+      child: Text.rich(
+        TextSpan(
           children: [
             TextSpan(text: raw.toTitleCases, style: style),
             if (isRequired)

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'selection_field_common.dart';
 import '../../utilities/enums.dart';
+import '../../utilities/theme_helpers.dart';
 import '../../localization/form_fields_localizations.dart';
 import '../../utilities/extensions.dart';
 
@@ -137,7 +138,7 @@ class _FormFieldsCheckboxListTileState
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: borderColor),
+            border: Border.all(color: borderColor, width: kFieldBorderWidth),
           ),
           child: child,
         );

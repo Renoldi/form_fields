@@ -424,6 +424,73 @@ class View extends PresenterState {
                       ),
                     ),
                   ),
+                  SizedBox(
+                    width: 220,
+                    child: AppButton(
+                      type: AppButtonType.outlined,
+                      text: 'Outlined Disabled',
+                      icon: const Icon(Icons.block_outlined),
+                      onPressed: null,
+                    ),
+                  ),
+                  Text('Contoh Pengisian (JSON):',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Color(0xFFF5F5F7),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Color(0xFFE0E0E0)),
+                    ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SelectableText(
+                        '{\n  "type": "AppButtonType.outlined",\n  "text": "Outlined Disabled",\n  "icon": "Icons.block_outlined",\n  "onPressed": null\n}',
+                        style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                            color: Color(0xFF333333)),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 220,
+                    child: AppButton(
+                      type: AppButtonType.outlined,
+                      text: 'Outlined Loading',
+                      icon: const Icon(Icons.hourglass_empty),
+                      isLoading: true,
+                      onPressed: () {},
+                    ),
+                  ),
+                  Text('Contoh Pengisian (JSON):',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Color(0xFFF5F5F7),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Color(0xFFE0E0E0)),
+                    ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SelectableText(
+                        '{\n  "type": "AppButtonType.outlined",\n  "text": "Outlined Loading",\n  "icon": "Icons.hourglass_empty",\n  "isLoading": true,\n  "onPressed": "() {}"\n}',
+                        style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                            color: Color(0xFF333333)),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'Button Groups',

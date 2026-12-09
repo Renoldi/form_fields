@@ -114,6 +114,7 @@ extension _FormFieldsPhoneX<T> on _FormFieldsState<T> {
     return Container(
       padding: const EdgeInsets.only(left: 4, right: 4),
       decoration: BoxDecoration(
+        // Divider between the country code and the number, not a frame.
         border: Border(right: BorderSide(color: theme.dividerColor, width: 1)),
       ),
       child: DropdownButtonHideUnderline(

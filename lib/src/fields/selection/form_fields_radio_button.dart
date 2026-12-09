@@ -62,7 +62,7 @@ class FormFieldsRadioButton<T> extends StatefulWidget {
     this.itemPadding = const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
     this.sectionSpacing = 12,
     this.itemBorderColor,
-    this.itemBorderWidth = 1.0,
+    this.itemBorderWidth = kFieldBorderWidth,
     this.itemBorderRadius = 8,
     this.textRightPadding = 0,
     this.itemTextMarginRight = 0,

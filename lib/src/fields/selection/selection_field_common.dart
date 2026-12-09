@@ -21,8 +21,8 @@ Widget buildSelectionLabel({
   TextStyle? textStyle,
 }) {
   final theme = Theme.of(context);
-  return RichText(
-    text: TextSpan(
+  return Text.rich(
+    TextSpan(
       children: [
         TextSpan(
           text: label.toTitleCases,
@@ -61,7 +61,7 @@ Border? selectionContainerBorder({
   final theme = Theme.of(context);
   return Border.all(
     color: hasError ? theme.colorScheme.error : theme.dividerColor,
-    width: 1.5,
+    width: kFieldBorderWidth,
   );
 }
 
@@ -237,7 +237,12 @@ Widget buildTileErrorText(BuildContext context, String message) {
 Widget buildTileUnderline(BuildContext context, Widget child) {
   return Container(
     decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+      border: Border(
+        bottom: BorderSide(
+          color: Theme.of(context).dividerColor,
+          width: kFieldBorderWidth,
+        ),
+      ),
     ),
     child: child,
   );

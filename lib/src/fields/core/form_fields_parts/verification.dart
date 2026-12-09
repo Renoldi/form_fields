@@ -209,19 +209,31 @@ extension _FormFieldsVerificationX<T> on _FormFieldsState<T> {
       contentPadding: const EdgeInsets.symmetric(vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: theme.dividerColor, width: 1.2),
+        borderSide: BorderSide(
+          color: theme.dividerColor,
+          width: kFieldBorderWidth,
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.6),
+        borderSide: BorderSide(
+          color: theme.colorScheme.primary,
+          width: kFieldFocusedBorderWidth,
+        ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: theme.colorScheme.error, width: 1.2),
+        borderSide: BorderSide(
+          color: theme.colorScheme.error,
+          width: kFieldBorderWidth,
+        ),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: theme.colorScheme.error, width: 1.6),
+        borderSide: BorderSide(
+          color: theme.colorScheme.error,
+          width: kFieldFocusedBorderWidth,
+        ),
       ),
     );
 
@@ -263,7 +275,9 @@ extension _FormFieldsVerificationX<T> on _FormFieldsState<T> {
     // Draw the border with a parent Container instead of relying on the
     // TextField's InputBorder. This avoids stroke clipping caused by the
     // TextField internals or parent layout clipping on some devices.
-    final double borderWidth = hasError ? 2 : (isFocused ? 2 : 1.2);
+    final double borderWidth = hasError || isFocused
+        ? kFieldFocusedBorderWidth
+        : kFieldBorderWidth;
     final borderRadius = BorderRadius.circular(widget.radius);
 
     return SizedBox(

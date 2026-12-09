@@ -4,6 +4,7 @@ import 'package:dio/dio.dart' show Options, Response, Dio;
 import 'package:form_fields/src/service/dio_service.dart';
 import 'package:logger/logger.dart';
 import '../../utilities/enums.dart';
+import '../../utilities/theme_helpers.dart';
 import '../../utilities/extensions.dart';
 
 /// FormFieldsAutocomplete supports:
@@ -172,21 +173,11 @@ class FormFieldsAutocomplete<T extends Object> extends StatelessWidget {
         final focusColor = theme.colorScheme.primary;
         final color = focusNode.hasFocus ? focusColor : normalColor;
 
-        InputBorder border;
-        switch (borderStyle) {
-          case BorderType.underlineInputBorder:
-            border = UnderlineInputBorder(borderSide: BorderSide(color: color));
-            break;
-          case BorderType.none:
-            border = InputBorder.none;
-            break;
-          case BorderType.outlineInputBorder:
-            border = OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: color),
-            );
-            break;
-        }
+        final border = buildFieldBorder(
+          borderStyle,
+          color: color,
+          isFocused: focusNode.hasFocus,
+        );
 
         final baseDecoration =
             (inputDecoration ??

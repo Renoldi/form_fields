@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:form_fields/form_fields.dart';
+import 'package:form_fields/src/utilities/theme_helpers.dart';
 
 class FormFieldsRating extends StatefulWidget {
   final int? initialRating;
@@ -214,7 +215,9 @@ class _FormFieldsRatingState extends State<FormFieldsRating> {
         final borderColor = state.errorText != null
             ? Theme.of(context).colorScheme.error
             : Theme.of(context).dividerColor;
-        final borderWidth = state.errorText != null ? 1.4 : 1.0;
+        final borderWidth = state.errorText != null
+            ? kFieldFocusedBorderWidth
+            : kFieldBorderWidth;
         final decoration = widget.borderType == BorderType.outlineInputBorder
             ? BoxDecoration(
                 color: Colors.white,

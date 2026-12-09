@@ -83,8 +83,8 @@ extension _FormFieldsWidgetsX<T> on _FormFieldsState<T> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: RichText(
-        text: TextSpan(
+      child: Text.rich(
+        TextSpan(
           children: [
             TextSpan(text: vm.label.toTitleCases, style: labelStyle),
             if (widget.isRequired)
@@ -174,16 +174,11 @@ extension _FormFieldsWidgetsX<T> on _FormFieldsState<T> {
       isError: isError,
       isFocused: isFocused,
     );
-    switch (type) {
-      case BorderType.none:
-        return InputBorder.none;
-      case BorderType.underlineInputBorder:
-        return UnderlineInputBorder(borderSide: BorderSide(color: color));
-      case BorderType.outlineInputBorder:
-        return OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius),
-          borderSide: BorderSide(color: color, width: isFocused ? 1.8 : 1.5),
-        );
-    }
+    return buildFieldBorder(
+      type,
+      color: color,
+      isFocused: isFocused,
+      radius: radius,
+    );
   }
 }

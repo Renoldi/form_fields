@@ -248,9 +248,10 @@ class AppButton<T> extends StatelessWidget {
           effectiveMergedStyle.iconColor?.resolve(<WidgetState>{}) ??
           effectiveMergedStyle.foregroundColor?.resolve(<WidgetState>{}) ??
           IconTheme.of(context).color;
-      final resolvedSide =
-          style?.side?.resolve(<WidgetState>{}) ??
-          effectiveMergedStyle.side?.resolve(<WidgetState>{});
+      final resolvedSide = _atMinimumWidth(
+        style?.side?.resolve(<WidgetState>{}) ??
+            effectiveMergedStyle.side?.resolve(<WidgetState>{}),
+      );
 
       // Merge base button style and ensure a square fixed size matching
       // our configured height so icon-only buttons align with fields.
@@ -412,30 +413,38 @@ class AppButton<T> extends StatelessWidget {
       );
     }
 
+    // Keep the outline visible in every state. Material paints the disabled
+    // side of an outlined button very faintly, so the border looked gone
+    // whenever the button was loading or had no onPressed.
+    final borderStyle = _withVisibleBorder(
+      effectiveMergedStyle,
+      Theme.of(context).colorScheme,
+    );
+
     final button = switch (type) {
       AppButtonType.filled => FilledButton(
         onPressed: effectiveOnPressed,
-        style: _buttonStyle().merge(effectiveMergedStyle),
+        style: _buttonStyle().merge(borderStyle),
         child: themedChild,
       ),
       AppButtonType.filledTonal => FilledButton.tonal(
         onPressed: effectiveOnPressed,
-        style: _buttonStyle().merge(effectiveMergedStyle),
+        style: _buttonStyle().merge(borderStyle),
         child: themedChild,
       ),
       AppButtonType.elevated => ElevatedButton(
         onPressed: effectiveOnPressed,
-        style: _buttonStyle().merge(effectiveMergedStyle),
+        style: _buttonStyle().merge(borderStyle),
         child: themedChild,
       ),
       AppButtonType.outlined => OutlinedButton(
         onPressed: effectiveOnPressed,
-        style: _buttonStyle().merge(effectiveMergedStyle),
+        style: _buttonStyle().merge(borderStyle),
         child: themedChild,
       ),
       AppButtonType.text => TextButton(
         onPressed: effectiveOnPressed,
-        style: _buttonStyle().merge(effectiveMergedStyle),
+        style: _buttonStyle().merge(borderStyle),
         child: themedChild,
       ),
       AppButtonType.icon => const SizedBox.shrink(),
@@ -444,6 +453,44 @@ class AppButton<T> extends StatelessWidget {
     };
 
     return button;
+  }
+
+  /// Returns [style] with a side that stays visible when the button is
+  /// disabled (`isLoading`, or no `onPressed`), and at least
+  /// [kOutlinedButtonBorderWidth] wide.
+  ///
+  /// The disabled state reuses the enabled-state side. When no side is set
+  /// on an outlined button, the fallback is `colorScheme.outline`.
+  ButtonStyle _withVisibleBorder(ButtonStyle style, ColorScheme scheme) {
+    final callerSide = style.side;
+    final fallback = type == AppButtonType.outlined
+        ? BorderSide(
+            color: scheme.outline,
+            width: kOutlinedButtonBorderWidth,
+          )
+        : null;
+    if (callerSide == null && fallback == null) return style;
+
+    final enabledSide = _atMinimumWidth(
+      callerSide != null ? callerSide.resolve(<WidgetState>{}) : fallback,
+    );
+    return style.copyWith(
+      side: WidgetStateProperty.resolveWith<BorderSide?>((states) {
+        if (states.contains(WidgetState.disabled)) return enabledSide;
+        return _atMinimumWidth(
+          callerSide != null ? callerSide.resolve(states) : fallback,
+        );
+      }),
+    );
+  }
+
+  /// Widens [side] to [kOutlinedButtonBorderWidth] when it is thinner. A side
+  /// with no line (`BorderStyle.none` or width 0) stays hidden.
+  static BorderSide? _atMinimumWidth(BorderSide? side) {
+    if (side == null) return null;
+    if (side.style == BorderStyle.none || side.width <= 0) return side;
+    if (side.width >= kOutlinedButtonBorderWidth) return side;
+    return side.copyWith(width: kOutlinedButtonBorderWidth);
   }
 
   VoidCallback? get _effectiveOnPressed {
@@ -522,6 +569,10 @@ enum AppButtonType {
 
 /// Backwards-compatible enum used across the codebase for button sizes.
 enum AppSize { small, medium, large, custom }
+
+/// Minimum border width for any side [AppButton] draws, whether it comes from
+/// the caller, the theme, or the default outline. Same as the field frame.
+const double kOutlinedButtonBorderWidth = kFieldBorderWidth;
 
 // Centralized size constants so multiple widgets can share the same values.
 const double kFieldHeightSmall = 40.0;

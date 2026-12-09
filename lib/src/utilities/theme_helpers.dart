@@ -1,5 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'enums.dart';
+
+/// Frame width for field outlines, underlines and list-tile borders.
+///
+/// A line thinner than 2 px can land on a half-pixel position and be drawn
+/// across two device rows, which makes it fade on 1x screens. At 2 px at least
+/// one row is always fully covered, so frames never disappear.
+const double kFieldBorderWidth = 2.0;
+
+/// Frame width for a focused or error field.
+const double kFieldFocusedBorderWidth = 2.5;
+
+/// Outline or underline border for a field. Uses [kFieldBorderWidth], or
+/// [kFieldFocusedBorderWidth] when [isFocused] is true.
+InputBorder buildFieldBorder(
+  BorderType type, {
+  required Color color,
+  bool isFocused = false,
+  double radius = 8,
+}) {
+  final width = isFocused ? kFieldFocusedBorderWidth : kFieldBorderWidth;
+  switch (type) {
+    case BorderType.none:
+      return InputBorder.none;
+    case BorderType.underlineInputBorder:
+      return UnderlineInputBorder(
+        borderSide: BorderSide(color: color, width: width),
+      );
+    case BorderType.outlineInputBorder:
+      return OutlineInputBorder(
+        borderRadius: BorderRadius.circular(radius),
+        borderSide: BorderSide(color: color, width: width),
+      );
+  }
+}
+
 /// Utilities for resolving colors from Theme while allowing per-widget overrides.
 Color resolveActiveColor(BuildContext context, Color? requested) {
   final theme = Theme.of(context);

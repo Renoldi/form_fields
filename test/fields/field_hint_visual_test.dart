@@ -1,3 +1,9 @@
+// Visual dump of the field label and hint cases. It writes a PNG for manual
+// review and asserts only that the file was written.
+//
+// Output: build/test_output/hint_visual.png, or the path in HINT_VISUAL_OUT.
+// Roboto is loaded from the Flutter SDK when FLUTTER_ROOT is set, which makes
+// the text readable. Without it the default test font is used.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -7,19 +13,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:form_fields/form_fields.dart';
 
-const _out =
-    '/private/tmp/claude-501/-Users-it-07-Documents-enerren-form-fields/43cf9d3d-3b3d-43b1-be6d-9ddbca39e4d1/scratchpad/hint_visual.png';
+final _out =
+    Platform.environment['HINT_VISUAL_OUT'] ??
+    'build/test_output/hint_visual.png';
 
 void main() {
   testWidgets('render hint cases to PNG', (tester) async {
-    final fontBytes = File(
-      '/Users/it-07/flutter/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
-    ).readAsBytesSync();
-    final loader = FontLoader('Roboto')
-      ..addFont(
-        Future.value(ByteData.view(Uint8List.fromList(fontBytes).buffer)),
-      );
-    await loader.load();
+    final root = Platform.environment['FLUTTER_ROOT'];
+    final fontFile = root == null
+        ? null
+        : File('$root/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf');
+    if (fontFile != null && fontFile.existsSync()) {
+      final fontBytes = fontFile.readAsBytesSync();
+      final loader = FontLoader('Roboto')
+        ..addFont(
+          Future.value(ByteData.view(Uint8List.fromList(fontBytes).buffer)),
+        );
+      await loader.load();
+    }
 
     final boundaryKey = GlobalKey();
     await tester.pumpWidget(
@@ -80,7 +91,9 @@ void main() {
               as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 2);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      File(_out).writeAsBytesSync(data!.buffer.asUint8List());
+      File(_out)
+        ..parent.createSync(recursive: true)
+        ..writeAsBytesSync(data!.buffer.asUint8List());
     });
     expect(File(_out).existsSync(), isTrue);
   });

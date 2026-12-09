@@ -83,7 +83,7 @@ class FormFieldsSelect<T> extends StatefulWidget {
     this.labelPosition = LabelPosition.top,
     this.borderType = BorderType.outlineInputBorder,
     this.itemBorderColor,
-    this.itemBorderWidth = 1.0,
+    this.itemBorderWidth = kFieldBorderWidth,
     this.itemBorderRadius = 8,
     this.itemMarginTop = 4,
     this.itemMarginBottom = 4,

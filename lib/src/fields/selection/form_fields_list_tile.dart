@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'selection_field_common.dart';
 import '../../utilities/enums.dart';
+import '../../utilities/theme_helpers.dart';
 import '../../localization/form_fields_localizations.dart';
 import '../../utilities/extensions.dart';
 
@@ -100,7 +101,7 @@ class FormFieldsListTile extends StatelessWidget {
           return Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: borderColor),
+              border: Border.all(color: borderColor, width: kFieldBorderWidth),
             ),
             child: Material(
               color: Colors.white,
