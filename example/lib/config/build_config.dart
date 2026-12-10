@@ -85,11 +85,11 @@ class BuildConfig {
   static String _getEnvironmentSpecificMapsKey() {
     switch (EnvironmentConfig.current) {
       case AppEnvironment.production:
-        return 'AIzaSyB9ajaXlTbNq6KZcgXXLscc0fIAf8mWkoo'; // Replace with production key
+        return ''; // Replace with production key
       case AppEnvironment.beta:
-        return 'AIzaSyB9ajaXlTbNq6KZcgXXLscc0fIAf8mWkoo'; // Replace with beta key
+        return ''; // Replace with beta key
       case AppEnvironment.debug:
-        return 'AIzaSyB9ajaXlTbNq6KZcgXXLscc0fIAf8mWkoo'; // Replace with debug key
+        return ''; // Replace with debug key
     }
   }
 

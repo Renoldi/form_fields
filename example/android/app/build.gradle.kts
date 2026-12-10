@@ -30,7 +30,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
-        manifestPlaceholders["MAPS_API_KEY"] = "AIzaSyB9ajaXlTbNq6KZcgXXLscc0fIAf8mWkoo"}
+        manifestPlaceholders["MAPS_API_KEY"] = ""}
 
     buildTypes {
         release {

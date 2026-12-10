@@ -26,9 +26,8 @@ class DebugBuildSettings {
   static const int androidTargetSdk = 36;
   static const int versionCode = 1;
   static const String versionName = '1.0.0';
-  static const String androidMapsApiKey =
-      'AIzaSyB9ajaXlTbNq6KZcgXXLscc0fIAf8mWkoo';
-  static const String iosMapsApiKey = 'AIzaSyB9ajaXlTbNq6KZcgXXLscc0fIAf8mWkoo';
+  static const String androidMapsApiKey = '';
+  static const String iosMapsApiKey = '';
   static const String iosMinimumDeploymentTarget = '12.0';
   static const String macosMinimumDeploymentTarget = '10.15';
   static const int windowsMinimumVersion = 10;
