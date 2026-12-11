@@ -33,7 +33,7 @@ import 'config/app_routes.dart';
 import 'package:go_router/go_router.dart';
 import 'config/build_config.dart';
 import 'state/app_state_notifier.dart';
-import 'localization/localizations.dart'   as loc;
+import 'localization/localizations.dart' as loc;
 import 'ui/pages/fcm_test/main.dart' as fcm_test;
 import 'ui/pages/notification/main.dart' as notification;
 

@@ -127,6 +127,11 @@ class AppButton<T> extends StatelessWidget {
     );
 
     final effectiveOnPressed = _effectiveOnPressed;
+    // A button is disabled when it has no onPressed (this includes loading).
+    // Colors must be resolved with WidgetState.disabled in that case; an empty
+    // state set would read a disabled button as enabled.
+    final isDisabled = effectiveOnPressed == null;
+    final states = <WidgetState>{if (isDisabled) WidgetState.disabled};
     // Ambil theme extension jika ada
     final theme = Theme.of(context).extension<AppButtonThemeData>();
 
@@ -198,35 +203,55 @@ class AppButton<T> extends StatelessWidget {
     // not provide `foregroundColor`, prefer the `textStyle` color for the
     // button foreground so callers who set `textStyle(color: ...)` see that
     // color applied (Flutter buttons use `foregroundColor` to color text
-    // and icons, which can otherwise override `textStyle.color`). We'll
-    // create an adjusted style that sets `foregroundColor` from the
-    // resolved `textStyle.color` when appropriate.
+    // and icons, which can otherwise override `textStyle.color`). The color
+    // is read per state, so a state-dependent `textStyle` still works.
     ButtonStyle? effectiveMergedStyle = mergedStyle;
-    final resolvedTextStyle = mergedStyle.textStyle?.resolve(<WidgetState>{});
-    final resolvedTextColor = resolvedTextStyle?.color;
+    final textStyleProperty = mergedStyle.textStyle;
     final callerHasForeground = style?.foregroundColor != null;
-    if (resolvedTextColor != null && style != null && !callerHasForeground) {
+    if (textStyleProperty?.resolve(states)?.color != null &&
+        style != null &&
+        !callerHasForeground) {
       effectiveMergedStyle = mergedStyle.copyWith(
-        foregroundColor: WidgetStatePropertyAll(resolvedTextColor),
+        foregroundColor: WidgetStateProperty.resolveWith<Color?>(
+          (s) => textStyleProperty?.resolve(s)?.color,
+        ),
       );
     }
 
-    final iconColor =
-        effectiveMergedStyle.iconColor?.resolve(<WidgetState>{}) ??
-        effectiveMergedStyle.foregroundColor?.resolve(<WidgetState>{}) ??
-        IconTheme.of(context).color;
+    // Colors for the label and icon. Only a color set by the caller or the
+    // theme is applied here. Otherwise the Material button's own IconTheme and
+    // DefaultTextStyle stay in effect, and they are resolved with the real
+    // states. (The icon used to fall back to the outer IconTheme, which
+    // painted it a different color from the label.)
+    //
+    // Material's disabled color (onSurface at 38%) is the same for every
+    // Material button type. Its Material 3 defaults use withOpacity(0.38),
+    // which rounds alpha to 8 bits; withAlpha gives the same value without the
+    // deprecated API.
+    final disabledColor = Theme.of(
+      context,
+    ).colorScheme.onSurface.withAlpha((255.0 * 0.38).round());
+    final isMaterialButton = !isIcon && !isFab && !isExtendedFab;
+    final materialDisabledColor = isMaterialButton && isDisabled
+        ? disabledColor
+        : null;
+    final resolvedForeground = _resolveColor(
+      effectiveMergedStyle.foregroundColor,
+      states,
+    );
+    final resolvedIconColor =
+        _resolveColor(effectiveMergedStyle.iconColor, states) ??
+        resolvedForeground;
 
     // Ensure icons inside non-icon buttons receive the button's foreground
-    // color (e.g. white on filled buttons) by wrapping the content in an
-    // IconTheme. Also apply a DefaultTextStyle merge using the resolved
-    // foreground color so plain `Text` widgets inside `AppButtonContent`
-    // pick up caller `textStyle.color` when provided.
-    final resolvedForegroundColor = effectiveMergedStyle.foregroundColor
-        ?.resolve(<WidgetState>{});
+    // color (e.g. white on filled buttons). Also apply a DefaultTextStyle
+    // merge so plain `Text` widgets inside `AppButtonContent` pick up the
+    // resolved foreground color, including caller `textStyle.color`.
+    // `merge` keeps the Material color whenever a value here is null.
     final themedChild = DefaultTextStyle.merge(
-      style: TextStyle(color: resolvedForegroundColor),
-      child: IconTheme(
-        data: IconThemeData(color: iconColor),
+      style: TextStyle(color: resolvedForeground ?? materialDisabledColor),
+      child: IconTheme.merge(
+        data: IconThemeData(color: resolvedIconColor ?? materialDisabledColor),
         child: childWidget,
       ),
     );
@@ -242,11 +267,14 @@ class AppButton<T> extends StatelessWidget {
       final resolvedBg =
           style?.backgroundColor?.resolve(<WidgetState>{}) ??
           effectiveMergedStyle.backgroundColor?.resolve(<WidgetState>{});
+      // This branch draws no Material button, so an enabled icon keeps the
+      // IconTheme color. A disabled icon uses Material's disabled color.
       final resolvedIcon =
-          style?.iconColor?.resolve(<WidgetState>{}) ??
-          style?.foregroundColor?.resolve(<WidgetState>{}) ??
-          effectiveMergedStyle.iconColor?.resolve(<WidgetState>{}) ??
-          effectiveMergedStyle.foregroundColor?.resolve(<WidgetState>{}) ??
+          _resolveColor(style?.iconColor, states) ??
+          _resolveColor(style?.foregroundColor, states) ??
+          _resolveColor(effectiveMergedStyle.iconColor, states) ??
+          _resolveColor(effectiveMergedStyle.foregroundColor, states) ??
+          (isDisabled ? disabledColor : null) ??
           IconTheme.of(context).color;
       final resolvedSide = _atMinimumWidth(
         style?.side?.resolve(<WidgetState>{}) ??
@@ -331,7 +359,6 @@ class AppButton<T> extends StatelessWidget {
       // -> AppButtonThemeData extension -> caller `style` (ButtonStyle).
       final floatingFabTheme = Theme.of(context).floatingActionButtonTheme;
       Color? resolvedFabBg = floatingFabTheme.backgroundColor;
-      Color? resolvedFabFg = floatingFabTheme.foregroundColor;
 
       // extension-provided background (from earlier `fabBgColor`)
       if (fabBgColor != null) resolvedFabBg = fabBgColor;
@@ -340,17 +367,16 @@ class AppButton<T> extends StatelessWidget {
       final styleBg = effectiveMergedStyle.backgroundColor?.resolve(
         <WidgetState>{},
       );
-      final styleFg = effectiveMergedStyle.foregroundColor?.resolve(
-        <WidgetState>{},
-      );
       if (styleBg != null) resolvedFabBg = styleBg;
-      if (styleFg != null) resolvedFabFg = styleFg;
 
-      final iconWidget = IconTheme(
-        data: IconThemeData(
-          size: _iconSizeBySize,
-          color: resolvedFabFg ?? IconTheme.of(context).color,
-        ),
+      // The foreground goes to the FloatingActionButton, which applies it to
+      // the icon. When it is null, the FAB uses its Material default.
+      final resolvedFabFg =
+          _resolveColor(effectiveMergedStyle.foregroundColor, states) ??
+          floatingFabTheme.foregroundColor;
+
+      final iconWidget = IconTheme.merge(
+        data: IconThemeData(size: _iconSizeBySize),
         child: fabChild,
       );
 
@@ -360,6 +386,7 @@ class AppButton<T> extends StatelessWidget {
             onPressed: effectiveOnPressed,
             heroTag: heroTag,
             backgroundColor: resolvedFabBg,
+            foregroundColor: resolvedFabFg,
             child: iconWidget,
           );
         case AppSize.large:
@@ -367,6 +394,7 @@ class AppButton<T> extends StatelessWidget {
             onPressed: effectiveOnPressed,
             heroTag: heroTag,
             backgroundColor: resolvedFabBg,
+            foregroundColor: resolvedFabFg,
             child: iconWidget,
           );
         case AppSize.medium:
@@ -375,6 +403,7 @@ class AppButton<T> extends StatelessWidget {
             onPressed: effectiveOnPressed,
             heroTag: heroTag,
             backgroundColor: resolvedFabBg,
+            foregroundColor: resolvedFabFg,
             child: iconWidget,
           );
       }
@@ -384,32 +413,26 @@ class AppButton<T> extends StatelessWidget {
       // Resolve FAB colors similarly to the regular FAB branch.
       final floatingFabTheme = Theme.of(context).floatingActionButtonTheme;
       Color? resolvedFabBgExt = floatingFabTheme.backgroundColor;
-      Color? resolvedFabFgExt = floatingFabTheme.foregroundColor;
       if (fabBgColor != null) resolvedFabBgExt = fabBgColor;
       final styleBgExt = effectiveMergedStyle.backgroundColor?.resolve(
         <WidgetState>{},
       );
-      final styleFgExt = effectiveMergedStyle.foregroundColor?.resolve(
-        <WidgetState>{},
-      );
       if (styleBgExt != null) resolvedFabBgExt = styleBgExt;
-      if (styleFgExt != null) resolvedFabFgExt = styleFgExt;
 
-      final labelWidget =
-          child ??
-          DefaultTextStyle(
-            style: TextStyle(
-              color: resolvedFabFgExt ?? IconTheme.of(context).color,
-            ),
-            child: Text((text ?? 'Action').toTitleCases),
-          );
+      // The foreground goes to the FloatingActionButton, which applies it to
+      // the icon and the label. When it is null, the FAB uses its Material
+      // default.
+      final resolvedFabFgExt =
+          _resolveColor(effectiveMergedStyle.foregroundColor, states) ??
+          floatingFabTheme.foregroundColor;
 
       return FloatingActionButton.extended(
         onPressed: effectiveOnPressed,
         heroTag: heroTag,
         icon: icon,
-        label: labelWidget,
+        label: child ?? Text((text ?? 'Action').toTitleCases),
         backgroundColor: resolvedFabBgExt,
+        foregroundColor: resolvedFabFgExt,
       );
     }
 
@@ -482,6 +505,23 @@ class AppButton<T> extends StatelessWidget {
         );
       }),
     );
+  }
+
+  /// Resolves the color [property] for [states].
+  ///
+  /// While the button is disabled, a color that is the same as its enabled
+  /// color counts as not set. This stops a static color from a theme or the
+  /// caller (for example `foregroundColor: scheme.onPrimary`) from painting a
+  /// disabled button. The Material disabled color is used instead.
+  static Color? _resolveColor(
+    WidgetStateProperty<Color?>? property,
+    Set<WidgetState> states,
+  ) {
+    if (property == null) return null;
+    final color = property.resolve(states);
+    if (states.isEmpty) return color;
+    if (color == property.resolve(const <WidgetState>{})) return null;
+    return color;
   }
 
   /// Widens [side] to [kOutlinedButtonBorderWidth] when it is thinner. A side
