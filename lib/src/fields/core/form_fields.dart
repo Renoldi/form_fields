@@ -86,7 +86,12 @@ class _FormFieldsState<T> extends State<FormFields<T>> {
     super.initState();
     model = FormFieldsController();
     _notifier = FormFieldsNotifier();
-    _effectiveFieldExtraBottom = ValueNotifier<double>(0.0);
+    // An external error set at mount reserves its error space from the first
+    // build. The error is shown by the validation after the first frame, below.
+    final hasExternalError = widget.externalErrorText?.isNotEmpty ?? false;
+    _effectiveFieldExtraBottom = ValueNotifier<double>(
+      hasExternalError ? _kExtraFieldBottom : 0.0,
+    );
     if (_isPhoneType()) {
       _initializePhoneCountryCode(widget.currentValue?.toString());
     }
@@ -98,6 +103,11 @@ class _FormFieldsState<T> extends State<FormFields<T>> {
     // deletion, paste, or programmatic changes).
     model.controller.addListener(_onControllerTextChanged);
     _listenToFocus();
+    if (hasExternalError) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _textFieldKey.currentState?.validate();
+      });
+    }
     // Mulai countdown OTP jika verificationAsOtp aktif dan isOtpCountdown true
     if (_isVerificationType() &&
         widget.verificationAsOtp &&

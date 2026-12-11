@@ -159,20 +159,35 @@ extension _FormFieldsDropdownContentX<T> on _FormFieldsDropdownState<T> {
             widget.backgroundColor ??
             Theme.of(context).colorScheme.surfaceContainerHighest;
 
+        // The error the field shows: its own error, else the external error
+        // (known from the first build, before validation), else the required
+        // message while the field has an error.
+        final external = widget.externalErrorText;
+        final shownError =
+            (state.errorText != null && state.errorText!.isNotEmpty)
+            ? state.errorText
+            : (external != null && external.isNotEmpty)
+            ? external
+            : (state.hasError ? l10n.select(widget.label.toTitleCases) : null);
+        final hasError = shownError != null;
+
+        // The error line is not drawn by InputDecorator. InputDecorator starts it
+        // at contentPadding + icon + inputGap, not at the field's left edge. It is
+        // drawn below the field instead, in a 20 dp slot.
         final effectiveDecoration = baseDecoration.copyWith(
           filled: widget.filled,
           fillColor: widget.filled ? fillColor : null,
-          errorText: (state.errorText != null && state.errorText!.isNotEmpty)
-              ? state.errorText
-              : (state.hasError
-                    ? l10n.select(widget.label.toTitleCases)
-                    : null),
-          border: _buildBorder(context, widget.borderType),
-          enabledBorder: _buildBorder(context, widget.borderType),
+          border: _buildBorder(context, widget.borderType, isError: hasError),
+          enabledBorder: _buildBorder(
+            context,
+            widget.borderType,
+            isError: hasError,
+          ),
           focusedBorder: _buildBorder(
             context,
             widget.borderType,
             isFocused: true,
+            isError: hasError,
           ),
           errorBorder: _buildBorder(context, widget.borderType, isError: true),
           focusedErrorBorder: _buildBorder(
@@ -182,6 +197,31 @@ extension _FormFieldsDropdownContentX<T> on _FormFieldsDropdownState<T> {
             isFocused: true,
           ),
         );
+
+        // Same style as InputDecorator's error text (bodySmall in the error
+        // color, with the decoration's errorStyle on top), so the line keeps its
+        // size. Shown only while there is an error, so a field without one keeps
+        // its layout.
+        final theme = Theme.of(context);
+        final errorStyle = (theme.textTheme.bodySmall ?? const TextStyle())
+            .copyWith(color: theme.colorScheme.error)
+            .merge(baseDecoration.errorStyle);
+        final Widget? errorSlot = hasError
+            // InputDecorator shows the error on one line, cut with an ellipsis,
+            // unless errorMaxLines says otherwise. The slot keeps its 20 dp.
+            ? DefaultTextStyle.merge(
+                style: errorStyle,
+                maxLines: baseDecoration.errorMaxLines ?? 1,
+                overflow: TextOverflow.ellipsis,
+                child: selectionErrorWidget(
+                  hasError: true,
+                  errorText: shownError,
+                  fallbackMessage: shownError,
+                  color: theme.colorScheme.error,
+                  padding: const EdgeInsets.only(top: 4),
+                ),
+              )
+            : null;
 
         // When filter is enabled, use dialog instead of dropdown
         if (widget.enableFilter && widget.enabled) {
@@ -235,6 +275,7 @@ extension _FormFieldsDropdownContentX<T> on _FormFieldsDropdownState<T> {
               textStyle: widget.textStyle,
             ),
             field: field,
+            error: errorSlot,
             sideGap: 12,
             intrinsicLabel: false,
           );
@@ -279,6 +320,7 @@ extension _FormFieldsDropdownContentX<T> on _FormFieldsDropdownState<T> {
             hasError: false,
           ),
           field: dropdown,
+          error: errorSlot,
           sideGap: 12,
           intrinsicLabel: false,
         );

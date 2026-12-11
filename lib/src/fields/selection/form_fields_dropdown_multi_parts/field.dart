@@ -175,19 +175,26 @@ extension _FormFieldsDropdownMultiFieldX<T>
       );
     }
 
+    // The external error counts from the first build, before validation, so the
+    // error space is reserved on mount.
+    final external = widget.externalErrorText;
+    final shownError = (state.errorText != null && state.errorText!.isNotEmpty)
+        ? state.errorText
+        : (external != null && external.isNotEmpty)
+        ? external
+        : (state.hasError
+              ? l10n.selectAtLeastOne(widget.label.toTitleCases)
+              : null);
+
     final border = _buildBorder(
       context,
       widget.borderType,
-      isError: state.hasError,
+      isError: shownError != null,
     );
 
     final baseDecoration = InputDecoration(
       hintText: widget.hintText ?? l10n.select(widget.label.toTitleCases),
-      errorText: (state.errorText != null && state.errorText!.isNotEmpty)
-          ? state.errorText
-          : (state.hasError
-                ? l10n.selectAtLeastOne(widget.label.toTitleCases)
-                : null),
+      errorText: shownError,
       border: border,
       enabledBorder: border,
       focusedBorder: _buildBorder(context, widget.borderType, isFocused: true),

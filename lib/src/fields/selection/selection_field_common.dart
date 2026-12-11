@@ -99,15 +99,17 @@ CrossAxisAlignment selectionCrossAxisAlignment(
 
 /// Error message under the field. [errorText] is shown when it is not empty,
 /// otherwise [fallbackMessage]. Renders nothing when there is no error.
+/// [padding] places the message; its default is the one checkbox and radio use.
 Widget selectionErrorWidget({
   required bool hasError,
   required String? errorText,
   required String fallbackMessage,
   required Color color,
+  EdgeInsetsGeometry padding = const EdgeInsets.only(top: 8),
 }) {
   if (!hasError) return const SizedBox.shrink();
   return Padding(
-    padding: const EdgeInsets.only(top: 8),
+    padding: padding,
     child: Text(
       (errorText != null && errorText.isNotEmpty) ? errorText : fallbackMessage,
       style: TextStyle(color: color, fontSize: 12),
