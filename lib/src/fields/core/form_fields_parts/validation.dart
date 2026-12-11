@@ -227,4 +227,56 @@ extension _FormFieldsValidationX<T> on _FormFieldsState<T> {
       );
     }
   }
+
+  // ============================================================================
+  // ERROR SPACE & ERROR VISIBILITY
+  // ============================================================================
+
+  /// Whether the field is laid out on one line. Only a single-line field takes
+  /// its height from the error space below.
+  bool _isSingleLineField(FormFieldsController vm) =>
+      vm.formType == FormType.password ||
+      _isVerificationType() ||
+      widget.multiLine <= 1;
+
+  /// Extra space below the field for an error message, in dp.
+  ///
+  /// The space is used while [error] is shown. A single-line field uses it only
+  /// then. A multi-line field also uses it while the text is not empty and the
+  /// field has focus.
+  double _errorSpaceFor({
+    required bool singleLine,
+    required String? error,
+    required bool hasText,
+    required bool hasFocus,
+  }) {
+    if (error != null) return _FormFieldsState._kExtraFieldBottom;
+    if (singleLine) return 0.0;
+    return hasText && hasFocus ? _FormFieldsState._kExtraFieldBottom : 0.0;
+  }
+
+  /// The error the text field shows now, or null. It is the result of the last
+  /// validation: a value that was never validated shows no error, even when
+  /// validating it would fail.
+  String? _shownErrorText() => _textFieldKey.currentState?.errorText;
+
+  /// Sets the error space from the error the text field shows, and reports a
+  /// change of error visibility to [FormFields.onErrorVisibilityChanged]. Call
+  /// it from a post-frame callback, never from build, and only while mounted.
+  void _applyErrorState({
+    required FormFieldsController vm,
+    required bool hasText,
+  }) {
+    final error = _shownErrorText();
+    _effectiveFieldExtraBottom.value = _errorSpaceFor(
+      singleLine: _isSingleLineField(vm),
+      error: error,
+      hasText: hasText,
+      hasFocus: _effectiveFocusNode.hasFocus,
+    );
+    final visible = error != null;
+    if (visible == _errorVisibleReported) return;
+    _errorVisibleReported = visible;
+    widget.onErrorVisibilityChanged?.call(visible);
+  }
 }

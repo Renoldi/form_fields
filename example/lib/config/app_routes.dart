@@ -65,7 +65,11 @@ enum AppRoute {
   fcmTest(name: 'fcm_test', title: 'FCM Test'),
   notification(name: 'notification', title: 'Notification'),
   safeScaffoldDemo(name: 'safe_scaffold_demo', title: 'SafeScaffold Demo'),
-  selectionExamples(name: 'selection_examples', title: 'Selection Examples');
+  selectionExamples(name: 'selection_examples', title: 'Selection Examples'),
+  errorSpaceExamples(
+    name: 'error_space_examples',
+    title: 'Error Space Examples',
+  );
 
   final String name;
   final String title;

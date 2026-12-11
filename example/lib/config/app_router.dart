@@ -22,6 +22,8 @@ import 'package:form_fields_example/ui/pages/radio_button_examples/main.dart'
     as radio_button_examples;
 import 'package:form_fields_example/ui/pages/checkbox_examples/main.dart'
     as checkbox_examples;
+import 'package:form_fields_example/ui/pages/error_space_examples/main.dart'
+    as error_space_examples;
 import 'package:form_fields_example/ui/pages/selection_examples/main.dart'
     as selection_examples;
 import 'package:form_fields_example/ui/pages/custom_class_examples/main.dart'
@@ -325,6 +327,15 @@ GoRouter createAppRouter(
         ),
       ),
       GoRoute(
+        path: AppRoute.errorSpaceExamples.path,
+        name: AppRoute.errorSpaceExamples.name,
+        builder: (context, state) => _buildExamplePage(
+          context: context,
+          route: AppRoute.errorSpaceExamples,
+          child: const error_space_examples.ErrorSpaceExamplesPage(),
+        ),
+      ),
+      GoRoute(
         path: AppRoute.customClass.path,
         name: AppRoute.customClass.name,
         builder: (context, state) => _buildExamplePage(
@@ -548,6 +559,8 @@ String _routeTitleKey(AppRoute route) {
       return 'notification';
     case AppRoute.selectionExamples:
       return 'selectionExamples';
+    case AppRoute.errorSpaceExamples:
+      return 'errorSpaceExamples';
     case AppRoute.safeScaffoldDemo:
       return 'safeScaffoldDemo';
     case AppRoute.mapExample:

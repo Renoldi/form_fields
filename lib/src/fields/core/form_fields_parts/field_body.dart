@@ -42,10 +42,7 @@ extension _FormFieldsFieldBodyX<T> on _FormFieldsState<T> {
         ? _buildPhoneCountryCodeDropdown()
         : null;
 
-    final singleLine =
-        (vm.formType == FormType.password ||
-        _isVerificationType() ||
-        widget.multiLine <= 1);
+    final singleLine = _isSingleLineField(vm);
 
     final baseDecoration =
         widget.inputDecoration ??
@@ -222,13 +219,11 @@ extension _FormFieldsFieldBodyX<T> on _FormFieldsState<T> {
         // which can call markNeedsBuild. Defer update to next frame.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          _effectiveFieldExtraBottom.value =
-              (error != null || (hasText && _effectiveFocusNode.hasFocus))
-              ? _FormFieldsState._kExtraFieldBottom
-              : 0.0;
+          _applyErrorState(vm: vm, hasText: hasText);
         });
         return error;
       },
+      key: _textFieldKey,
       controller: vm.controller,
       onTap: () async {
         if (widget.readOnly) return;
@@ -259,14 +254,13 @@ extension _FormFieldsFieldBodyX<T> on _FormFieldsState<T> {
     return ValueListenableBuilder<double>(
       valueListenable: _effectiveFieldExtraBottom,
       builder: (ctx2, extra, _) {
-        final effectiveExtra = singleLine
-            ? _FormFieldsState._kExtraFieldBottom
-            : extra;
         final effectiveField = singleLine
-            ? SizedBox(height: fieldHeight + effectiveExtra, child: textField)
+            ? SizedBox(height: fieldHeight + extra, child: textField)
             : textField;
+        // A single-line field's only space below is its error space above, so
+        // it takes no bottom margin. Multi-line fields keep the margin.
         return Container(
-          margin: widget.labelPosition == LabelPosition.none
+          margin: widget.labelPosition == LabelPosition.none || singleLine
               ? EdgeInsets.zero
               : const EdgeInsets.only(bottom: 20),
           child: _buildFieldWithLabel(effectiveField, vm),

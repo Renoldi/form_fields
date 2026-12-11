@@ -62,6 +62,20 @@ All notable changes to the FormFields package will be documented in this file.
 - Refreshed example app README to include button and dialog/loading demonstration coverage
 - Added documentation for MyImage widget (README, API, USAGE)
 
+## [2.1.0] - 2026-12-11
+
+### Added
+
+- `FormFields.onErrorVisibilityChanged` (`ValueChanged<bool>?`) is called with `true` when the error message starts to show and with `false` when it goes away. It is called only when that state changes, never during build. It is not called for OTP verification fields or barcode scan fields.
+  - **Dampak untuk pemakai package:** no change for apps that do not set it. Use it to adjust the spacing between fields.
+- A change of `FormFields.externalErrorText` validates the text field again, so the external error shows and reserves its space at once.
+
+### Changed
+
+- Single-line `FormFields` reserve the 20 dp error space below the field only while an error is shown. Before, they always reserved it. They also no longer add the 20 dp bottom margin that labelled fields had.
+  - **Dampak untuk pemakai package:** a single-line field without an error has no space below it: 20 dp less than in 2.0.1, and no bottom margin when a label is shown. Apps that want a gap between fields must set it in their own layout.
+- Multi-line `FormFields` keep the previous rule: the space is also used while the text is not empty and the field has focus.
+
 ## [1.0.0] - 2026-02-24
 
 ### Added

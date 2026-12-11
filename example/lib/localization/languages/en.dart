@@ -30,6 +30,8 @@ const Map<String, String> enStrings = {
   'multiSelectDropdownExamples': 'Multi-Select Dropdown Examples',
   'radioButtonExamples': 'Radio Button Examples',
   'checkboxExamples': 'Checkbox Examples',
+  'errorSpaceExamples': 'Error Space Examples',
+  'errorSpaceExamplesHint': 'Error space and error callback',
   'customClassExamples': 'Custom Class Examples',
   'validationExamples': 'Null/Non-Null Validation Examples',
   'tabFormFields': 'FormFields',

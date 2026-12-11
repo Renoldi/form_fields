@@ -63,6 +63,11 @@ class _FormFieldsState<T> extends State<FormFields<T>> {
   bool _ignoreEcho = false;
   FocusNode? _internalFocusNode;
   late ValueNotifier<double> _effectiveFieldExtraBottom;
+  // Last error visibility reported through onErrorVisibilityChanged.
+  bool _errorVisibleReported = false;
+  // Reaches the text field so an external error can be validated again.
+  final GlobalKey<FormFieldState<String>> _textFieldKey =
+      GlobalKey<FormFieldState<String>>();
   String _selectedCountryCode = '';
   late FormFieldsNotifier _notifier;
   List<TextEditingController> _verificationControllers = [];
@@ -117,6 +122,14 @@ class _FormFieldsState<T> extends State<FormFields<T>> {
     // inBorder label.
     if (oldWidget.label != widget.label) {
       model.label = widget.label ?? '';
+    }
+
+    // An external error is shown only once the text field validates, so validate
+    // again when the parent changes it. The same as the dropdown fields do.
+    if (oldWidget.externalErrorText != widget.externalErrorText) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _textFieldKey.currentState?.validate();
+      });
     }
 
     final valueChanged = oldWidget.currentValue != widget.currentValue;
@@ -254,16 +267,8 @@ class _FormFieldsState<T> extends State<FormFields<T>> {
   void _onControllerTextChanged() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final error = _computeMainFieldValidation(
-        model.controller.text,
-        model,
-        context,
-      );
       final hasText = model.controller.text.trim().isNotEmpty;
-      _effectiveFieldExtraBottom.value =
-          (error != null || (hasText && _effectiveFocusNode.hasFocus))
-          ? _kExtraFieldBottom
-          : 0.0;
+      _applyErrorState(vm: model, hasText: hasText);
     });
   }
 

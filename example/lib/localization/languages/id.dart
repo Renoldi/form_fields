@@ -30,6 +30,8 @@ const Map<String, String> idStrings = {
   'multiSelectDropdownExamples': 'Contoh Dropdown Multi-Pilih',
   'radioButtonExamples': 'Contoh Tombol Radio',
   'checkboxExamples': 'Contoh Kotak Centang',
+  'errorSpaceExamples': 'Contoh Ruang Galat',
+  'errorSpaceExamplesHint': 'Ruang galat dan callback galat',
   'customClassExamples': 'Contoh Kelas Kustom',
   'validationExamples': 'Contoh Validasi Null/Bukan Null',
   'tabFormFields': 'FormFields',

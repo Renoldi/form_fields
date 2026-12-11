@@ -328,6 +328,16 @@ class AppDrawerView extends AppDrawerPresenterState {
             const Divider(color: Colors.white24, height: 1),
             _buildDrawerItem(
               context: context,
+              icon: Icons.space_bar,
+              title: context.tr('errorSpaceExamples'),
+              subtitle: context.tr('errorSpaceExamplesHint'),
+              routeName: AppRoute.errorSpaceExamples.name,
+              isSelected: currentLocation == AppRoute.errorSpaceExamples.path,
+              color: Colors.teal,
+            ),
+            const Divider(color: Colors.white24, height: 1),
+            _buildDrawerItem(
+              context: context,
               icon: Icons.class_,
               title: context.tr('customClass'),
               subtitle: context.tr('genericTypesWithModels'),

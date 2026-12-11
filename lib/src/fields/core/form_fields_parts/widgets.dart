@@ -40,20 +40,11 @@ extension _FormFieldsWidgetsX<T> on _FormFieldsState<T> {
         widget.onChanged(null as T);
       }
     }
-    // Update extra bottom spacing used to reserve room for validation
-    // messages so the field height stays consistent after clearing.
+    // Update the error space and error visibility after clearing.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final error = _computeMainFieldValidation(
-        vm.controller.text,
-        vm,
-        context,
-      );
       final hasText = vm.controller.text.trim().isNotEmpty;
-      _effectiveFieldExtraBottom.value =
-          (error != null || (hasText && _effectiveFocusNode.hasFocus))
-          ? _FormFieldsState._kExtraFieldBottom
-          : 0.0;
+      _applyErrorState(vm: vm, hasText: hasText);
     });
   }
 

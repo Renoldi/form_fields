@@ -19,6 +19,13 @@ class FormFields<T> extends StatefulWidget {
   /// Error text injected from external (e.g. backend validation)
   final String? externalErrorText;
 
+  /// Called with `true` when the error message starts to show and with `false`
+  /// when it goes away. It is called only when that state changes, never during
+  /// build. Use it to adjust the spacing between fields.
+  ///
+  /// Not called for OTP verification fields or barcode scan fields.
+  final ValueChanged<bool>? onErrorVisibilityChanged;
+
   /// Default builder for OTP countdown text (multi-language)
   static String _defaultOtpCountdownTextBuilder(
     BuildContext context,
@@ -320,6 +327,7 @@ class FormFields<T> extends StatefulWidget {
     this.otpBorderType = OtpBorderType.box,
     this.verificationOtpAlphanumeric = false,
     this.externalErrorText,
+    this.onErrorVisibilityChanged,
     this.readOnly = false,
     this.onRemove,
   }) : assert(verificationLength > 0),
